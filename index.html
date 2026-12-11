@@ -244,7 +244,7 @@ textarea#otext{min-height:180px;font-size:13px;width:100%;box-sizing:border-box}
   <footer>※ 沒有特別標示的咖啡豆都是淺焙。A、B 區除了展場限定都是半磅裝，展場限定為 120g。</footer>
   </div>
   <div class="pane" id="pane-menu" role="tabpanel" aria-labelledby="tab-menu" hidden>
-    <div class="intro">價格依 7-11 賣貨便賣場 2026-11-13 資料整理｜咖啡豆沒有特別標示的都是半磅裝</div>
+    <div class="intro">價格依 7-11 賣貨便賣場 2026-12-11 資料整理｜咖啡豆沒有特別標示的都是半磅裝</div>
     <nav id="nav" aria-label="分類"></nav>
     <main id="menu"></main>
     <footer>※ 價格與庫存以賣場當下為準。劃線品項目前售完。</footer>
@@ -262,6 +262,9 @@ textarea#otext{min-height:180px;font-size:13px;width:100%;box-sizing:border-box}
 <script>
 const H="半磅",G="100g",S="60g";
 const MENU=[
+{id:"dec",t:"12 月新豆",items:[
+ {n:"聖誕節慶配方",o:"早鳥價（原價半磅 $1,200）",p:[["早鳥半磅",1000]],tag:"早鳥"},
+ {n:"百花藝伎",o:"巴拿馬 水洗",f:"野薑花・蜂蜜・檸檬",p:[[H,1500]],tag:"新豆"}]},
 {id:"nov",t:"11 月新豆",items:[
  {n:"玉環",f:"荔枝・紅茶・可可・蜂蜜",p:[[H,700]],tag:"新豆"},
  {n:"玉環＋雙子座白 組合",o:"玉環半磅＋雙子座-白半磅",p:[["組",1200]]},
@@ -382,7 +385,8 @@ const secHTML=s=>`
 document.getElementById("menu").innerHTML=MENU.map(secHTML).join("");
 document.getElementById("bmenu").innerHTML=BOXES.map(secHTML).join("");
 
-const DRIP=[{"id":"nov","t":"11 月新豆","items":[{"n":"玉環","d":[55,50,45],"f":"荔枝・紅茶・可可・蜂蜜"}]},
+const DRIP=[{"id":"dec","t":"12 月新豆","items":[{"n":"百花藝伎","d":[95,90,85],"o":"巴拿馬 水洗","f":"野薑花・蜂蜜・檸檬"}]},
+{"id":"nov","t":"11 月新豆","items":[{"n":"玉環","d":[55,50,45],"f":"荔枝・紅茶・可可・蜂蜜"}]},
 {"id":"oct","t":"10 月新豆","items":[{"n":"邱比特","d":[55,50,45],"f":"草莓・百合花・草莓軟糖・莓果"},
  {"n":"月老","d":[55,50,45],"f":"桃花・桃子・蜂蜜"},
  {"n":"馬拉威藝伎","d":[110,105,100],"o":"艾茵赫特莊園 薇薇特南果 特殊品種 水洗"},
