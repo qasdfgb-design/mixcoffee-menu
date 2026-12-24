@@ -72,7 +72,7 @@ footer a{color:var(--leaf)}
 <main id="app" aria-live="polite"></main>
 <footer>
   <p>推薦的豆子都在 MixCoffee 賣場，價格與庫存以賣場當下為準。</p>
-  <p><a href="https://www.mixcoffee.com.tw/">網頁下單（咖啡選豆單）</a>　<a href="https://myship.7-11.com.tw/general/detail/GM2008231922045">7-11 賣貨便賣場</a></p>
+  <p><a href="https://www.mixcoffee.com.tw/">MixCoffee 官網下單</a>　<a href="https://myship.7-11.com.tw/general/detail/GM2008231922045">7-11 賣貨便賣場</a></p>
 </footer>
 </div>
 <script>
@@ -125,7 +125,7 @@ function result(a){let t,d,cards;
  if(a[0]=="稀"){[t,d]=RP[a[1]];cards=RR[a[1]+a[2]].map(n=>card(RARE[n]?rx(n):bx(BM[n]),[]))}
  else{let p=P[a[0]][a[1]];const pre={清:"清爽系・",蜜:"甜蜜系・",濃:"濃郁系・"}[a[2]];t=pre+p[0];d=p[1];
   const h=[...a.join("")].reduce((s,c)=>s+c.charCodeAt(0),0),rk=b=>(BEANS.indexOf(b)*5+h)%BEANS.length,srt=[...BEANS].sort((x,y)=>score(y,a)-score(x,a)||rk(x)-rk(y)),top=srt.slice(0,2);if(!top.some(isMix))top[1]=srt.find(isMix);cards=top.map(b=>card(bx(b),why(b,a)))}
- return `<section class="res"><p class="step">你的咖啡性格是</p><h2 class="type">${esc(t)}</h2><p class="desc">${esc(d)}</p><p class="step">推薦你這 ${cards.length} 支豆子</p><div class="beans">${cards.join("")}</div><p class="tip">${esc(tip(a))}</p><div class="acts"><a class="btn" href="${WEB}">去網頁下單</a><a class="btn alt" href="${SHOP}">去賣貨便賣場</a><button class="btn ghost" id="again">再測一次</button></div>${all()}</section>`}
+ return `<section class="res"><p class="step">你的咖啡性格是</p><h2 class="type">${esc(t)}</h2><p class="desc">${esc(d)}</p><p class="step">推薦你這 ${cards.length} 支豆子</p><div class="beans">${cards.join("")}</div><p class="tip">${esc(tip(a))}</p><div class="acts"><a class="btn" href="${WEB}">去官網下單</a><a class="btn alt" href="${SHOP}">去賣貨便賣場</a><button class="btn ghost" id="again">再測一次</button></div></section>`}
 function all(){const g=[["花香系",b=>{const t=tg(b[5]);return(t.花||0)>=(t.果||0)&&(t.花||0)>=(t.酒||0)}],["果香系",b=>{const t=tg(b[5]);return(t.果||0)>(t.花||0)&&(t.果||0)>=(t.酒||0)}],["酒香系",b=>{const t=tg(b[5]);return(t.酒||0)>(t.花||0)&&(t.酒||0)>(t.果||0)}]];
  let h=g.map(([n,f])=>`<h3 class="gh">${n}</h3><div class="beans">${BEANS.filter(f).map(b=>card(bx(b))).join("")}</div>`).join("");
  h+=`<h3 class="gh">稀有豆・藝伎・限定</h3><div class="beans">${Object.keys(RARE).map(n=>card(rx(n))).join("")}</div>`;
