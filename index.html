@@ -810,4 +810,8 @@ shipUI();drawSets();refresh();
 
 })();
 window.__initTab&&window.__initTab();
+(()=>{const q=new URLSearchParams(location.search).get("bean");if(!q)return;
+ const st=document.createElement("style");st.textContent=".item.hl{background:color-mix(in srgb,var(--cherry) 12%,transparent);border-radius:8px;transition:background .6s}";document.head.appendChild(st);
+ setTimeout(()=>{const it=[...document.querySelectorAll("#menu .item")].find(e=>e.querySelector(".name")?.textContent.trim()===q);if(!it)return;
+  document.getElementById("tab-menu")?.click();setTimeout(()=>{it.scrollIntoView({block:"center",behavior:"smooth"});it.classList.add("hl");setTimeout(()=>it.classList.remove("hl"),3000)},50)},300)})();
 </script>
