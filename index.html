@@ -510,6 +510,11 @@ const cart={};
 try{Object.assign(cart,JSON.parse(localStorage.getItem("mixB-cart3")||"{}"))}catch(e){}
 for(const k in cart)if(!CAT[k]||!(cart[k]>0))delete cart[k];
 const save=()=>{try{localStorage.setItem("mixB-cart3",JSON.stringify(cart))}catch(e){}};
+// 心理測驗推薦優惠：台灣時間 2027/1/3 00:00～1/31 23:59，從測驗「立刻購買」加進來的豆子，每張訂單折 $100（只折一次）
+const QP_S=Date.UTC(2027,0,2,16),QP_E=Date.UTC(2027,0,31,16),QP_OFF=100,qpOn=()=>{const n=Date.now();return n>=QP_S&&n<QP_E};
+let qz=[];try{qz=JSON.parse(localStorage.getItem("mixB-quiz")||"[]")}catch(e){}
+const qzSave=()=>{try{localStorage.setItem("mixB-quiz",JSON.stringify(qz))}catch(e){}};
+function quizDeal(L){if(!qpOn())return null;const x=L.find(x=>!x.c.drip&&qz.includes(x.c.n));return x?{n:x.c.n,off:Math.min(QP_OFF,x.v)}:null}
 function lines(){
   const dripN=Object.keys(cart).filter(k=>CAT[k].drip).reduce((a,k)=>a+cart[k],0);
   const tier=dripN>=50?2:dripN>=10?1:0;
@@ -524,15 +529,16 @@ const FREE=1000,SHIPFEE={"宅配":80,"7-11 取貨":60};
 function shipOf(t){const fm=document.getElementById("f"),w=fm&&fm.ship?fm.ship.value:"宅配";return {w,os:w==="海外",fee:w==="海外"||t>=FREE?0:SHIPFEE[w]}}
 function refresh(){
   document.querySelectorAll(".qty").forEach(el=>{if(el.closest("#pane-expo"))return;const q=cart[el.dataset.k]||0;const inp=el.querySelector("input");if(document.activeElement!==inp)inp.value=q;el.classList.toggle("on",q>0)});
-  const L=lines(),n=L.reduce((a,x)=>a+x.q,0),bd=boxDeal(L),t=L.reduce((a,x)=>a+x.sub,0)-bd.off;
+  const L=lines(),n=L.reduce((a,x)=>a+x.q,0),bd=boxDeal(L),qd=quizDeal(L),t=L.reduce((a,x)=>a+x.sub,0)-bd.off-(qd?qd.off:0);
   document.getElementById("sum").innerHTML=n?`共 ${n} 件　<b>${fmt(t)}</b><br><small class="${t>=FREE?"free":""}">${t>=FREE?"已達國內免運":"再買 "+fmt(FREE-t)+" 國內免運"}</small>`:"還沒有選任何品項";
   document.getElementById("go").disabled=!n;
   document.getElementById("lines").innerHTML=L.map(x=>`<div class="ln"><span>${esc(x.c.n)}${x.lb?"（"+esc(x.lb)+"）":""}</span><span class="amt">${fmt(x.sub)}</span><small>${esc(x.c.sec)}｜${fmt(x.v)} × ${x.q}</small></div>`).join("")+(bd.g?`<div class="ln"><span>任選四盒優惠</span><span class="amt">−${fmt(bd.off)}</span><small>濾掛咖啡包每滿四盒 $1,200｜共 ${bd.g} 組</small></div>`:"");
+  if(qd)document.getElementById("lines").insertAdjacentHTML("beforeend",`<div class="ln"><span>心理測驗推薦優惠</span><span class="amt">−${fmt(qd.off)}</span><small>${esc(qd.n)}｜1/31 前每張訂單折一包</small></div>`);
   document.getElementById("tot").textContent=fmt(t);
   const sp=shipOf(t);document.getElementById("shipL").textContent="運費（"+sp.w+"）";
   document.getElementById("shipV").textContent=sp.os?"另計":sp.fee?fmt(sp.fee):"免運";
   document.getElementById("grand").textContent=fmt(t+sp.fee)+(sp.os?"＋運費":"");
-  return {L,n,t,bd,sp};
+  return {L,n,t,bd,qd,sp};
 }
 const setQ=(k,q)=>{q=Math.max(0,Math.min(999,q|0));if(q)cart[k]=q;else delete cart[k];save();refresh()};
 let justF=null;
@@ -570,10 +576,10 @@ f.addEventListener("submit",async e=>{
   if(ship==="宅配"&&!v("city"))return err.textContent="請選擇縣市";
   if(ship==="宅配"&&!v("dist"))return err.textContent="請選擇鄉鎮市區";
   if(!place)return err.textContent=ship==="7-11 取貨"?"請填寫 7-11 門市名稱":"請填寫收件地址";
-  const {L,n,t,bd,sp}=refresh();if(!n)return err.textContent="購物車是空的";
+  const {L,n,t,bd,qd,sp}=refresh();if(!n)return err.textContent="購物車是空的";
   const d=new Date(),p=x=>String(x).padStart(2,"0");
   const no="MIX"+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
-  const items=L.map(x=>`・${x.c.sec}／${x.c.n}${x.lb?"（"+x.lb+"）":""}${fmt(x.v)} × ${x.q} = ${fmt(x.sub)}`).join("\n")+(bd.g?`\n・任選四盒優惠（${bd.g} 組）−${fmt(bd.off)}`:"")+(v("note")?"\n\n備註："+v("note"):"")+(v("email")?"\n\nEmail："+v("email"):"");
+  const items=L.map(x=>`・${x.c.sec}／${x.c.n}${x.lb?"（"+x.lb+"）":""}${fmt(x.v)} × ${x.q} = ${fmt(x.sub)}`).join("\n")+(bd.g?`\n・任選四盒優惠（${bd.g} 組）−${fmt(bd.off)}`:"")+(qd?`\n・心理測驗推薦優惠（${qd.n}）−${fmt(qd.off)}`:"")+(v("note")?"\n\n備註："+v("note"):"")+(v("email")?"\n\nEmail："+v("email"):"");
   const total=sp.os?`${fmt(t)}＋海外運費另計（商品 ${fmt(t)}，共 ${n} 件，運費待確認）`:`${fmt(t+sp.fee)}（商品 ${fmt(t)}＋運費 ${sp.fee?fmt(sp.fee):"免運"}，共 ${n} 件）`;
   const txt=["【MixCoffee 訂單】"+no,"",items,"","應付金額："+total,"","姓名："+v("name"),"電話："+v("tel")].concat(v("email")?["Email："+v("email")]:[],["取貨方式："+ship,(ship==="7-11 取貨"?"門市：":"地址：")+place]).join("\n");
   const data=new URLSearchParams();
@@ -592,7 +598,7 @@ f.addEventListener("submit",async e=>{
     document.getElementById("okhint").textContent=sp.os?"海外寄送運費另計：請先按「複製訂單」，再按「私訊 IG」或「私訊臉書」，把訂單貼上傳給我們，我們會幫你計算運費並確認能不能寄送。":"";
     fb.hidden=true;document.getElementById("back").hidden=true;document.getElementById("fin").hidden=false;
     document.getElementById("osSoc").hidden=!sp.os;
-    for(const k in cart)delete cart[k];save();refresh();
+    for(const k in cart)delete cart[k];save();if(qd){qz=[];qzSave()}refresh();
   };
   if(sent)finish();
   else{
@@ -820,6 +826,7 @@ window.__initTab&&window.__initTab();
   if(!qt)say(`「${q}」目前售完了，可以私訊我們確認補貨時間`);
   else{const l=(o.firstChild?.nodeType===3?o.firstChild.textContent:"").trim(),inp=qt.querySelector("input");
    if((+inp.value||0)>0)say(`購物車裡已經有「${q}${l?" "+l:""}」${inp.value} 包了，不用再加喔`);
-   else{qt.querySelector(".inc").click();say(`已經幫你把「${q}${l?" "+l:""}」1 包加進購物車，想要更多可以按「＋」`)}}
+   else{qt.querySelector(".inc").click();say(`已經幫你把「${q}${l?" "+l:""}」1 包加進購物車，想要更多可以按「＋」`+(qpOn()?"。1/31 前結帳，這張訂單折 $100":""))}
+   if(!qz.includes(q)){qz.push(q);qzSave();refresh()}}
   setTimeout(()=>{it.scrollIntoView({block:"center"});it.classList.add("hl");setTimeout(()=>it.classList.remove("hl"),4000)},50)},300)})();
 </script>
