@@ -510,8 +510,8 @@ const cart={};
 try{Object.assign(cart,JSON.parse(localStorage.getItem("mixB-cart3")||"{}"))}catch(e){}
 for(const k in cart)if(!CAT[k]||!(cart[k]>0))delete cart[k];
 const save=()=>{try{localStorage.setItem("mixB-cart3",JSON.stringify(cart))}catch(e){}};
-// 心理測驗推薦優惠：台灣時間 2027/1/3 00:00～1/31 23:59，從測驗「立刻購買」加進來的豆子，每張訂單折 $100（只折一次）
-const QP_S=Date.UTC(2027,0,2,16),QP_E=Date.UTC(2027,0,31,16),QP_OFF=100,qpOn=()=>{const n=Date.now();return n>=QP_S&&n<QP_E};
+// 心理測驗推薦優惠：即日起（2026/12/26）～2027/1/31 23:59（台灣時間），從測驗「立刻購買」加進來的豆子，每張訂單折 $100（只折一次）
+const QP_S=Date.UTC(2026,11,25,16),QP_E=Date.UTC(2027,0,31,16),QP_OFF=100,qpOn=()=>{const n=Date.now();return n>=QP_S&&n<QP_E};
 let qz=[];try{qz=JSON.parse(localStorage.getItem("mixB-quiz")||"[]")}catch(e){}
 const qzSave=()=>{try{localStorage.setItem("mixB-quiz",JSON.stringify(qz))}catch(e){}};
 function quizDeal(L){if(!qpOn())return null;const x=L.find(x=>!x.c.drip&&qz.includes(x.c.n));return x?{n:x.c.n,off:Math.min(QP_OFF,x.v)}:null}
