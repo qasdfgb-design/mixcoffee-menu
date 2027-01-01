@@ -212,10 +212,8 @@ textarea#otext{min-height:180px;font-size:13px;width:100%;box-sizing:border-box}
 
 .cupimg{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px;overflow:hidden}
 .cupimg img{display:block;width:100%;height:auto}.cupimg:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
-.cupmain{border:1px solid var(--rule)}
-.cups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:14px}
-.cuprow{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:6px}
-.cup .qtys{justify-content:center}.cup .opt{font-size:0}.cup .opt{flex:1}.cup .qty{flex:1;justify-content:space-between}.cup .qty button{width:44px;height:40px}
+.cupmain{grid-column:1/-1}
+.cups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 6px}
 #zoom{background:none;width:min(94vw,calc(92dvh*.8),720px);max-height:none;overflow:visible}#zoom button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-out}#zoom img{display:block;width:100%;height:auto;border-radius:12px}#zoom span{display:block;color:#fff;text-align:center;font-size:14px;padding-top:8px}
 </style>
 
@@ -275,15 +273,9 @@ const H="半磅",G="100g",S="60g";
 /* 限量品項已賣出包數（cap 是總量，two 是兩包價）：網站會讀 stock.json 自動更新，這裡是讀不到時的備用數字 */
 const SOLD={"元旦新年配方":0};
 const MENU=[
-{id:"cup",t:"品牌試飲杯",cup:"cup-main",note:"手感釉色，搭配實木把手｜八種顏色，每個 $299，點圖可以放大",items:[
- {n:"品牌試飲杯－黑色",c:"黑色",img:"cup-black",p:[["個",299]]},
- {n:"品牌試飲杯－粉色漸層",c:"粉色漸層",img:"cup-pink",p:[["個",299]]},
- {n:"品牌試飲杯－黑白漸層",c:"黑白漸層",img:"cup-blackwhite",p:[["個",299]]},
- {n:"品牌試飲杯－藍白漸層",c:"藍白漸層",img:"cup-bluewhite",p:[["個",299]]},
- {n:"品牌試飲杯－藍色",c:"藍色",img:"cup-blue",p:[["個",299]]},
- {n:"品牌試飲杯－綠色",c:"綠色",img:"cup-green",p:[["個",299]]},
- {n:"品牌試飲杯－藍黑漸層",c:"藍黑漸層",img:"cup-blueblack",p:[["個",299]]},
- {n:"品牌試飲杯－黃色",c:"黃色",img:"cup-yellow",p:[["個",299]]}]},
+{id:"cupbox",t:"品牌試飲杯",gal:[["cupbox-main","品牌試飲杯隨機盲盒主圖"],["cupbox-1","可能抽到的顏色：藍白漸層、藍黑漸層、綠色、黃色"],["cupbox-2","可能抽到的顏色：黑白漸層、粉色漸層、藍色、黑色"]],note:"手感釉色，搭配實木把手｜八種顏色隨機出貨，不能指定顏色，點圖可以放大",items:[
+ {n:"品牌試飲杯－隨機盲盒",o:"八種顏色隨機出貨，打開才知道是哪一色",p:[["個",299]],tag:"盲盒"},
+ {n:"試飲杯背帶",o:"款式、顏色隨機出貨",p:[["條",50]],tag:"新品"}]},
 {id:"newyear",t:"元旦新年限定",items:[
  {n:"元旦新年配方",f:"奶油・水蜜桃・奶油白桃・莓果・甜瓜・蜂蜜",two:1688,cap:55,p:[[H,888]],tag:"限量 55 包"}]},
 {id:"dec",t:"12 月新豆",items:[
@@ -390,21 +382,12 @@ const CAT={};
 const stepper=k=>`<span class="qty" data-k="${k}"><button type="button" class="dec" aria-label="減少">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="0" aria-label="數量"><button type="button" class="inc" aria-label="增加">＋</button></span>`;
 function qtyRow(opts){opts.forEach(o=>CAT[o.k]=o);return `<div class="qtys">${opts.map(o=>`<span class="opt">${esc(o.l)}${stepper(o.k)}</span>`).join("")}</div>`}
 document.getElementById("nav").innerHTML=MENU.map(s=>`<a href="#${s.id}">${esc(s.t)}</a>`).join("");
-const cupHTML=s=>`
-<section id="${s.id}">
-  <div class="sec-h"><h2>${esc(s.t)}</h2></div>
-  <p class="note">${esc(s.note)}</p>
-  <button type="button" class="cupimg cupmain" data-img="${s.cup}"><img src="img/${s.cup}.jpg" width="1080" height="1350" alt="${esc(s.t)}八色主圖，點一下放大"></button>
-  <div class="cups">${s.items.map((it,i)=>`<div class="cup">
-    <button type="button" class="cupimg" data-img="${it.img}"><img src="img/${it.img}.jpg" width="1080" height="1350" loading="lazy" alt="${esc(it.n)}，點一下放大"></button>
-    <div class="cuprow"><span class="name">${esc(it.c)}</span><span class="price">${fmt(it.p[0][1])}</span></div>
-    ${qtyRow([{k:"m|"+s.id+"|"+i+"|0",sec:s.t,n:it.n,l:it.p[0][0],v:it.p[0][1]}])}
-  </div>`).join("")}</div>
-</section>`;
-const secHTML=s=>s.cup?cupHTML(s):`
+const galHTML=g=>`<div class="cups">${g.map(([im,alt],i)=>`<button type="button" class="cupimg${i?"":" cupmain"}" data-img="${im}"><img src="img/${im}.jpg" width="1080" height="1350"${i?' loading="lazy"':""} alt="${esc(alt)}，點一下放大"></button>`).join("")}</div>`;
+const secHTML=s=>`
 <section id="${s.id}">
   <div class="sec-h"><h2>${esc(s.t)}${s.deal?`<span class="deal">${esc(s.deal)}</span>`:""}</h2></div>
   ${s.note?`<p class="note">${esc(s.note)}</p>`:""}
+  ${s.gal?galHTML(s.gal):""}
   ${s.items.map((it,i)=>{
     if(it.g) return `<div class="group">${esc(it.g)}</div>`;
     if(it.how) return `<div class="item"><div class="origin">沖煮方式</div><ol class="how">${it.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ol></div>`;
