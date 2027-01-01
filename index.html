@@ -371,11 +371,9 @@ const MENU=[
  {n:"隨機 1000 元組合",p:[["組",1000]]},
  {n:"隨機 2000 元組合",p:[["組",2000]]}]}
 ];
-const BOXES=[{id:"drip",t:"隨機濾掛咖啡包",deal:"任選四盒 $1,200",note:"口味隨機出貨，可以選焙度；每盒十入。1～4 號可以任意混搭，每滿四盒自動算 $1,200",items:[
- {n:"1 號－淺焙",p:[["盒",350]]},
- {n:"2 號－中焙",p:[["盒",350]]},
- {n:"3 號－深焙",p:[["盒",350]]},
- {n:"4 號－綜合",o:"三種焙度＋獨家配方",p:[["盒",350]]}]}];
+const BOXES=[{id:"dripbox",t:"隨機濾掛咖啡包",note:"口味隨機出貨，每盒十入",items:[
+ {n:"基礎款隨機濾掛十入",p:[["盒",400]]},
+ {n:"典藏款隨機濾掛十入",p:[["盒",600]]}]}];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>"$"+n.toLocaleString("en-US");
 const CAT={};
@@ -395,7 +393,7 @@ const secHTML=s=>`
     return `<div class="item${it.out?" out":""}">
       <div class="row"><span class="name">${esc(it.n)}</span>${tag?`<span class="tag">${esc(tag)}</span>`:""}<span class="lead"></span>
       <span class="prices">${it.p.map(([l,v])=>`<span class="price"><i>${esc(l)}</i>${fmt(v)}</span>`).join("")}${it.two?`<span class="price"><i>兩包</i>${fmt(it.two)}</span>`:""}</span></div>
-      ${it.out?"":(()=>{const ad=it.p.find(([l])=>l==="加購"),og=it.p.find(([l])=>l==="原價");return ad&&og?qtyRow([{k:"m|"+s.id+"|"+i+"|a",sec:s.t,n:it.n,l:"",v:og[1],add:ad[1]}]):qtyRow(it.p.map(([l,v],j)=>({k:"m|"+s.id+"|"+i+"|"+j,sec:s.t,n:it.n,l,v,two:it.two,cap:it.cap,box:s.id==="drip"?1:0})))})()}
+      ${it.out?"":(()=>{const ad=it.p.find(([l])=>l==="加購"),og=it.p.find(([l])=>l==="原價");return ad&&og?qtyRow([{k:"m|"+s.id+"|"+i+"|a",sec:s.t,n:it.n,l:"",v:og[1],add:ad[1]}]):qtyRow(it.p.map(([l,v],j)=>({k:"m|"+s.id+"|"+i+"|"+j,sec:s.t,n:it.n,l,v,two:it.two,cap:it.cap,box:s.deal?1:0})))})()}
       ${it.o?`<div class="origin">${esc(it.o)}</div>`:""}
       ${it.f?`<div class="flavor">${esc(it.f)}</div>`:""}
       ${it.cap&&!it.out?`<div class="origin capmsg" role="status"></div>`:""}
