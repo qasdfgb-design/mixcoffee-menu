@@ -52,7 +52,8 @@ section{break-inside:avoid;margin-bottom:36px;scroll-margin-top:70px}
 .flavor{color:var(--cherry);font-size:14px}
 .mix{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;margin-top:4px}
 .mix ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mix li{font-size:13px;line-height:1.45}.mix li b{display:block;font-size:14px}.mix li span{color:var(--cherry);word-break:keep-all}
-.mix .prices{margin-left:auto}
+.mix .prices{margin-left:auto}.mix .sale .price{color:var(--cherry);font-size:19px}
+.was{text-align:right;font-size:12px;color:var(--muted)}.was s{font-family:var(--f-num);font-size:15px;font-variant-numeric:tabular-nums}
 .tag{font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid currentColor;color:var(--leaf);white-space:nowrap;align-self:center}
 .out .name,.out .price{color:var(--muted);text-decoration:line-through}
 .out .tag{color:var(--cherry)}
@@ -281,11 +282,11 @@ const MENU=[
  {n:"試飲杯背帶",o:"顏色隨機出貨，不能指定顏色",p:[["條",50]],tag:"新品"}]},
 {id:"newyear",t:"元旦新年限定",items:[
  {n:"元旦新年配方",f:"奶油・水蜜桃・奶油白桃・莓果・甜瓜・蜂蜜",two:1688,cap:55,p:[[H,888]],tag:"限量 55 包"},
- {n:"花果入門三入組",o:"雙子座白、桃太郎、阿緹蜜絲，各半磅一包",p:[["組",1700]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1},
- {n:"桃花戀人三入組",o:"月老、邱比特、桃太郎，各半磅一包",p:[["組",1800]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1},
- {n:"微醺莓果三入組",o:"酒神祭、玉環、阿緹蜜絲，各半磅一包",p:[["組",1800]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1},
- {n:"濃郁甜點四入組",o:"雙子座黑、狄蜜特、祝融、留白義式，各半磅一包",p:[["組",1700]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1},
- {n:"花茶香韻四入組",o:"雙子座白、阿緹蜜絲、玉環、月老，各半磅一包",p:[["組",2400]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1}]},
+ {n:"花果入門三入組",o:"雙子座白、桃太郎、阿緹蜜絲，各半磅一包",p:[["組",1700]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1,was:1900},
+ {n:"桃花戀人三入組",o:"月老、邱比特、桃太郎，各半磅一包",p:[["組",1800]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1,was:2000},
+ {n:"微醺莓果三入組",o:"酒神祭、玉環、阿緹蜜絲，各半磅一包",p:[["組",1800]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1,was:2000},
+ {n:"濃郁甜點四入組",o:"雙子座黑、狄蜜特、祝融、留白義式，各半磅一包",p:[["組",1700]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1,was:1900},
+ {n:"花茶香韻四入組",o:"雙子座白、阿緹蜜絲、玉環、月老，各半磅一包",p:[["組",2400]],tag:"新年＆老闆生日優惠・賣到 1/31",mix:1,was:2700}]},
 {id:"wine",t:"熱紅酒材料包",items:[
  {n:"粉紅酒－經典香料",p:[["包",150]],tag:"新品"},
  {n:"粉紅酒－莓果",p:[["包",150]],tag:"新品"},
@@ -405,7 +406,7 @@ const secHTML=s=>`
     if(it.cap)it.out=SOLD[it.n]>=it.cap;const tag=it.out?(it.cap?"完售":"售完"):it.tag;
     if(it.mix){const m=mixHTML(it);return `<div class="item">
       <div class="row"><span class="name">${esc(it.n)}</span>${tag?`<span class="tag">${esc(tag)}</span>`:""}</div>
-      <div class="mix">${m.ul}<div><div class="prices">${it.p.map(([l,v])=>`<span class="price"><i>${esc(l)}</i>${fmt(v)}</span>`).join("")}</div>${qtyRow(it.p.map(([l,v],j)=>({k:"m|"+s.id+"|"+i+"|"+j,sec:s.t,n:it.n,l,v,box:0})))}</div></div>
+      <div class="mix">${m.ul}<div>${it.was?`<div class="was">原價 <s>${fmt(it.was)}</s></div>`:""}<div class="prices${it.was?" sale":""}">${it.p.map(([l,v])=>`<span class="price"><i>${esc(l)}</i>${fmt(v)}</span>`).join("")}</div>${qtyRow(it.p.map(([l,v],j)=>({k:"m|"+s.id+"|"+i+"|"+j,sec:s.t,n:it.n,l,v,box:0})))}</div></div>
       ${m.rest?`<div class="origin">${esc(m.rest)}</div>`:""}
     </div>`}
     return `<div class="item${it.out?" out":""}">
