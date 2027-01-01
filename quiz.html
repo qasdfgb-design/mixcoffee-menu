@@ -121,7 +121,10 @@ const total=a=>a[0]=="稀"?3:6;
 function step(q,a){const n=a.length+1,T=a.length?total(a):6;
  return `<p class="step">第 ${n} 題${a.length?` ／ 共 ${T} 題`:""}</p><div class="bar"><i style="width:${(n-1)/T*100}%"></i></div><h2>${esc(q.h)}</h2><div class="opts">${q.o.map(o=>`<button class="opt" data-k="${esc(o[0])}"><b>${esc(o[1])}</b><span>${esc(o[2])}</span></button>`).join("")}</div>${a.length?`<button class="back" id="back">← 上一題</button>`:""}`}
 function card(x,tags){const m=x.o.startsWith("MIX 獨家配方"),o=m?x.o.replace(/^MIX 獨家配方[・]?/,""):x.o;return `<article class="bean${m?" mix":""}">${m?`<span class="badge">MIX 獨家配方</span>`:""}<h3>${esc(x.n)}</h3>${o?`<p class="o">${esc(o)}</p>`:""}<p class="f">${esc(x.f)}</p>${tags!==undefined?`<div class="buyrow"><p class="p">${esc(x.p)}</p><a class="buy" href="${WEB}?bean=${encodeURIComponent(x.n)}">立刻購買</a></div>`:`<p class="p">${esc(x.p)}</p>`}${tags&&tags.length?`<p class="why">適合你：${tags.map(esc).join("、")}</p>`:""}</article>`}
-const bx=b=>({n:b[0],o:b[1],f:b[2],p:b[3]}),rx=n=>({n,o:RARE[n][0],f:RARE[n][1],p:RARE[n][2]});
+/* 烘焙度（2027-01-01 老闆確認）：沒列在這裡的咖啡豆都是淺焙；新豆如果不是淺焙，要加一行 */
+const ROAST={"元旦新年配方":"熟豆拼配","2026 冰釀配方":"混合配方・接近中焙","留白義式":"熟豆拼配・接近中焙","祝融":"深焙","狄蜜特":"中深焙","雙子座－黑（中）":"中焙","玉環":"淺中焙"};
+const ro=(n,o)=>[o.replace(/ ?[淺中深]+焙/,""),ROAST[n]||"淺焙"].filter(Boolean).join("｜");
+const bx=b=>({n:b[0],o:ro(b[0],b[1]),f:b[2],p:b[3]}),rx=n=>({n,o:ro(n,RARE[n][0]),f:RARE[n][1],p:RARE[n][2]});
 function tip(a){if(a[0]=="稀")return "稀有豆數量很少，下單前可以先私訊確認還有沒有貨。";
  return {熱:"建議用手沖，水溫 90～92 度，最能喝出花果香。",冰:"建議做冷萃或冰手沖，香氣會更清甜。",奶:"做成拿鐵時，豆子可以磨細一點、濃一點，奶香跟咖啡更融合。"}[a[3]]}
 function result(a){let t,d,cards;

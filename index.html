@@ -53,6 +53,7 @@ section{break-inside:avoid;margin-bottom:36px;scroll-margin-top:70px}
 .mix{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;margin-top:4px}
 .mix ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mix li{font-size:13px;line-height:1.45}.mix li b{display:block;font-size:14px}.mix li span{color:var(--cherry);word-break:keep-all}
 .mix .prices{margin-left:auto}.mix .sale .price{color:var(--cherry);font-size:19px}
+.tag.rt{background:var(--leaf);border-color:var(--leaf);color:var(--paper,#fff)}.rst{font-style:normal;font-weight:400;font-size:11px;color:var(--leaf);margin-left:6px}
 .was{text-align:right;font-size:12px;color:var(--muted)}.was s{font-family:var(--f-num);font-size:15px;font-variant-numeric:tabular-nums}
 .tag{font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid currentColor;color:var(--leaf);white-space:nowrap;align-self:center}
 .out .name,.out .price{color:var(--muted);text-decoration:line-through}
@@ -276,6 +277,10 @@ textarea#otext{min-height:180px;font-size:13px;width:100%;box-sizing:border-box}
 const H="半磅",G="100g",S="60g";
 /* 限量品項已賣出包數（cap 是總量，two 是兩包價）：網站會讀 stock.json 自動更新，這裡是讀不到時的備用數字 */
 const SOLD={"元旦新年配方":0};
+/* 烘焙度（2027-01-01 老闆確認）：沒列在這裡的咖啡豆都是淺焙；新豆如果不是淺焙，要加一行 */
+const ROAST={"元旦新年配方":"熟豆拼配","2026 冰釀配方":"混合配方・接近中焙","留白義式":"熟豆拼配・接近中焙","祝融":"深焙","狄蜜特":"中深焙","雙子座－黑（中）":"中焙","玉環":"淺中焙"};
+const NOROAST=["加購冰釀玻璃瓶"];
+const roastOf=(sec,it)=>!["newyear","rare","single","blends","boilbag"].includes(sec)||it.mix||NOROAST.includes(it.n)?"":ROAST[it.n]||"淺焙";
 const MENU=[
 {id:"cupbox",t:"品牌試飲杯",gal:[["cupbox-main-light","品牌試飲杯隨機盲盒主圖"],["cupbox-1-light","可能抽到的顏色：藍白漸層、藍黑漸層、綠色、黃色"],["cupbox-2-light","可能抽到的顏色：黑白漸層、粉色漸層、藍色、黑色"]],note:"手感釉色，搭配實木把手｜八種顏色隨機出貨，不能指定顏色，點圖可以放大",items:[
  {n:"品牌試飲杯－隨機盲盒",o:"八種顏色隨機出貨，打開才知道是哪一色",p:[["個",299]],tag:"盲盒"},
@@ -298,7 +303,7 @@ const MENU=[
  {n:"杜卡計劃 翡翠之星",o:"亞拉拉莊園 厭氧日曬 96 小時 極小豆 G1",f:"藍莓・伯爵茶・莓果酒",p:[[S,810]]},
  {n:"杜卡計劃 黑幕降臨",o:"亞拉拉莊園 暗房乾燥厭氧日曬 G1",f:"莓果酒・野莓・蜂蜜",p:[[S,1080]]},
  {n:"阿爾鐵里 藝妓",o:"巴拿馬 波奎特 露西地塊 水洗 #240226",f:"野薑花・蜂蜜・香料茶・檸檬",p:[[S,1800],[G,3000],[H,6000]]},
- {n:"秘魯 SL09",o:"水洗 淺焙",f:"花香・蜂蜜",p:[[G,900],[H,1800]]},
+ {n:"秘魯 SL09",o:"水洗",f:"花香・蜂蜜",p:[[G,900],[H,1800]]},
  {n:"馬拉威藝伎",o:"艾茵赫特莊園 薇薇特南果 特殊品種 水洗",f:"花香・蜂蜜・柑橘",p:[[G,900],[H,1800]]},
  {n:"傳奇藝伎 EI11",o:"艾茵赫特莊園 2026 競標批次 水洗",f:"野薑花・香料茶・檸檬",p:[[G,3000],[H,6000]],tag:"競標"},
  {n:"洛斯馬莊園 藝妓",o:"瓜地馬拉 水洗 COE#W9 競標批次",f:"花香・柑橘・蜂蜜",p:[[G,1500],[H,3000]],tag:"COE"},
@@ -393,8 +398,8 @@ document.getElementById("nav").innerHTML=MENU.map(s=>`<a href="#${s.id}">${esc(s
 const galHTML=g=>`<div class="cups">${g.map(([im,alt],i)=>`<button type="button" class="cupimg${i?"":" cupmain"}" data-img="${im}"><img src="img/${im}.jpg" width="1080" height="1350"${i?' loading="lazy"':""} alt="${esc(alt)}，點一下放大"></button>`).join("")}</div>`;
 /* 組合：列出每支豆子和風味（風味直接查配方豆那一區，改那邊這裡會跟著改） */
 const beanKey=n=>n.replace(/－|（.*?）/g,"");
-const FLAVOR={};MENU.find(s=>s.id==="blends").items.forEach(it=>{if(it.f)FLAVOR[beanKey(it.n)]=it.f});
-const mixHTML=it=>{const [list,...rest]=it.o.split("，");return {ul:`<ul>${list.split("、").map(b=>{const f=FLAVOR[b.replace(/×\d+$/,"")];return `<li><b>${esc(b)}</b>${f?`<span>${esc(f).replace(/・/g,"・<wbr>")}</span>`:""}</li>`}).join("")}</ul>`,rest:rest.join("，")}};
+const FLAVOR={},MROAST={};MENU.find(s=>s.id==="blends").items.forEach(it=>{if(it.f){FLAVOR[beanKey(it.n)]=it.f;MROAST[beanKey(it.n)]=roastOf("blends",it)}});
+const mixHTML=it=>{const [list,...rest]=it.o.split("，");return {ul:`<ul>${list.split("、").map(b=>{const q=b.replace(/×\d+$/,""),f=FLAVOR[q];return `<li><b>${esc(b)}${MROAST[q]?`<i class="rst">${esc(MROAST[q])}</i>`:""}</b>${f?`<span>${esc(f).replace(/・/g,"・<wbr>")}</span>`:""}</li>`}).join("")}</ul>`,rest:rest.join("，")}};
 const secHTML=s=>`
 <section id="${s.id}">
   <div class="sec-h"><h2>${esc(s.t)}${s.deal?`<span class="deal">${esc(s.deal)}</span>`:""}</h2></div>
@@ -410,7 +415,7 @@ const secHTML=s=>`
       ${m.rest?`<div class="origin">${esc(m.rest)}</div>`:""}
     </div>`}
     return `<div class="item${it.out?" out":""}">
-      <div class="row"><span class="name">${esc(it.n)}</span>${tag?`<span class="tag">${esc(tag)}</span>`:""}<span class="lead"></span>
+      <div class="row"><span class="name">${esc(it.n)}</span>${roastOf(s.id,it)?`<span class="tag rt">${esc(roastOf(s.id,it))}</span>`:""}${tag?`<span class="tag">${esc(tag)}</span>`:""}<span class="lead"></span>
       <span class="prices">${it.p.map(([l,v])=>`<span class="price"><i>${esc(l)}</i>${fmt(v)}</span>`).join("")}${it.two?`<span class="price"><i>兩包</i>${fmt(it.two)}</span>`:""}</span></div>
       ${it.out?"":(()=>{const ad=it.p.find(([l])=>l==="加購"),og=it.p.find(([l])=>l==="原價");return ad&&og?qtyRow([{k:"m|"+s.id+"|"+i+"|a",sec:s.t,n:it.n,l:"",v:og[1],add:ad[1]}]):qtyRow(it.p.map(([l,v],j)=>({k:"m|"+s.id+"|"+i+"|"+j,sec:s.t,n:it.n,l,v,two:it.two,cap:it.cap,box:s.deal?1:0})))})()}
       ${it.o?`<div class="origin">${esc(it.o)}</div>`:""}
@@ -464,7 +469,7 @@ const DRIP=[{"id":"rare","t":"稀有豆專區","items":[{"n":"阿爾鐵里 藝�
  {"n":"阿緹蜜絲","d":[55,50,45],"f":"藍莓・百合・蜂蜜・莓果"}]}];
 const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const COLH='<div class="colh"><div class="cols"><span>1–9 包</span><span>10 包↑</span><span>50 包↑</span></div></div>';
-const itemHTML=(it,k,s)=>'<div class="item"><div class="row"><span class="name">'+esc2(it.n)+'</span>'+(it.tag?'<span class="tag">'+esc2(it.tag)+'</span>':'')+'<span class="lead"></span><span class="cols">'+it.d.map(v=>'<span class="price">$'+v+'</span>').join("")+'</span></div>'+(it.f?'<div class="flavor">'+esc2(it.f)+'</div>':'')+(it.o?'<div class="origin">'+esc2(it.o)+'</div>':'')+qtyRow([{k,sec:'濾掛',n:it.n,l:'單包',d:it.d,drip:1}])+'</div>';
+const itemHTML=(it,k,s)=>'<div class="item"><div class="row"><span class="name">'+esc2(it.n)+'</span>'+(it.tag?'<span class="tag">'+esc2(it.tag)+'</span>':'')+'<span class="lead"></span><span class="cols">'+it.d.map(v=>'<span class="price">$'+v+'</span>').join("")+'</span></div><div class="origin">'+esc2(ROAST[it.n]||"淺焙")+(it.o?'｜'+esc2(it.o):'')+'</div>'+(it.f?'<div class="flavor">'+esc2(it.f)+'</div>':'')+qtyRow([{k,sec:'濾掛',n:it.n,l:'單包',d:it.d,drip:1}])+'</div>';
 const secHead=(s,cont)=>'<div class="sec-h"><h2>'+esc2(s.t)+(cont?'（續）':'')+'</h2></div>'+COLH;
 
 document.getElementById("dnav").innerHTML=DRIP.map(s=>'<a href="#d-'+s.id+'">'+esc2(s.t)+'</a>').join("");
