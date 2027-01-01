@@ -339,15 +339,24 @@ const MENU=[
  {n:"雙子座－白（淺）",f:"玉蘭花・夜來香・釋迦・山竹",p:[[H,600]],tag:"人氣"},
  {n:"雙子座－黑（中）",f:"玉蘭花・夜來香・焦糖・奶油太妃糖",p:[[H,600]]},
  {n:"留白義式",f:"烤堅果・莓果・紅糖",p:[[H,300]]},
- {n:"阿緹蜜絲",f:"藍莓・百合・蜂蜜・莓果",p:[[H,700]]},
- {n:"花月吟",f:"桂花・玫瑰・百香果・蜂蜜",p:[[G,600],[H,1200]]},
- {n:"阿弗加朵",f:"香草冰淇淋・威士忌・可可・花香・桃子",p:[[G,600],[H,1200]]}]},
-{id:"brew",t:"咖啡快煮包",items:[
- {n:"阿弗加朵 Affogato",f:"香草冰淇淋・威士忌・可可・花香・桃子",p:[["包",310]]},
- {n:"阿緹蜜絲",f:"藍莓・百合・蜂蜜・莓果",p:[["包",185]]},
+ {n:"阿緹蜜絲",f:"藍莓・百合・蜂蜜・莓果",p:[[H,700]]}]},
+{id:"brewbag",t:"咖啡快煮包",items:[
+ {n:"人氣經典八入組",o:"雙子座白×2、雙子座黑×2、桃太郎×2、2026 冰釀×2｜原價 $1,280，每包折 $10",p:[["組",1200]],tag:"組合優惠"},
+ {n:"花果戀人八入組",o:"月老×2、邱比特×2、阿緹蜜絲×2、酒神祭×1、倪克斯×1｜原價 $1,430，每包折 $15",p:[["組",1310]],tag:"組合優惠"},
  {n:"雙子座－白（淺）",f:"玉蘭花・夜來香・釋迦・山竹",p:[["包",160]]},
  {n:"雙子座－黑（中）",f:"玉蘭花・夜來香・焦糖・奶油太妃糖",p:[["包",160]]},
- {n:"六入大套組",o:"雙子白×2、雙子黑×2、阿弗加朵×1、阿緹蜜絲×1",p:[["組",1100]]},
+ {n:"桃太郎",f:"白桃・玫瑰・蜂蜜",p:[["包",160]]},
+ {n:"2026 冰釀配方",f:"茉莉・野薑花・可可",p:[["包",160]]},
+ {n:"酒神祭",f:"花香・白蘭地・莓果",p:[["包",160]]},
+ {n:"倪克斯",f:"藍莓優格・柳橙・野莓",p:[["包",160]]},
+ {n:"繆思女神",f:"草莓・玫瑰・白葡萄酒",p:[["包",135]]},
+ {n:"祝融",f:"菸草・煙燻莓果・可可",p:[["包",135]]},
+ {n:"狄蜜特",f:"焦糖蘋果・奶油蛋糕",p:[["包",135]]},
+ {n:"留白義式",f:"烤堅果・莓果・紅糖",p:[["包",85]]},
+ {n:"阿緹蜜絲",f:"藍莓・百合・蜂蜜・莓果",p:[["包",185]]},
+ {n:"邱比特",f:"草莓・百合花・草莓軟糖・莓果",p:[["包",185]]},
+ {n:"月老",f:"桃花・桃子・蜂蜜",p:[["包",185]]},
+ {n:"聖誕節慶配方",f:"藍莓・藍莓威士忌・可可",p:[["包",310]]},
  {how:["準備冷水：冰／熱咖啡 1000–1200cc，濃縮冰咖啡 500–600cc","放入咖啡包，煮滾後轉小火滾 3 分鐘","關火靜置 3 分鐘即可飲用；冰咖啡放涼後冰冰箱，濃縮冰咖啡可直接加冰塊"]}]},
 
 {id:"tea",t:"好喝的台灣茶",note:"全部為青心烏龍品種",items:[
@@ -443,9 +452,7 @@ const DRIP=[{"id":"dec","t":"12 月新豆","items":[{"n":"聖誕節慶配方","d
  {"n":"雙子座－白（淺）","d":[50,45,40],"f":"玉蘭花・夜來香・釋迦・山竹","tag":"人氣"},
  {"n":"雙子座－黑（中）","d":[50,45,40],"f":"玉蘭花・夜來香・焦糖・奶油太妃糖"},
  {"n":"留白義式","d":[35,30,25],"f":"烤堅果・莓果・紅糖"},
- {"n":"阿緹蜜絲","d":[55,50,45],"f":"藍莓・百合・蜂蜜・莓果"},
- {"n":"花月吟","d":[80,75,70],"f":"桂花・玫瑰・百香果・蜂蜜"},
- {"n":"阿弗加朵","d":[80,75,70],"f":"香草冰淇淋・威士忌・可可・花香・桃子"}]}];
+ {"n":"阿緹蜜絲","d":[55,50,45],"f":"藍莓・百合・蜂蜜・莓果"}]}];
 const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const COLH='<div class="colh"><div class="cols"><span>1–9 包</span><span>10 包↑</span><span>50 包↑</span></div></div>';
 const itemHTML=(it,k,s)=>'<div class="item"><div class="row"><span class="name">'+esc2(it.n)+'</span>'+(it.tag?'<span class="tag">'+esc2(it.tag)+'</span>':'')+'<span class="lead"></span><span class="cols">'+it.d.map(v=>'<span class="price">$'+v+'</span>').join("")+'</span></div>'+(it.f?'<div class="flavor">'+esc2(it.f)+'</div>':'')+(it.o?'<div class="origin">'+esc2(it.o)+'</div>':'')+qtyRow([{k,sec:'濾掛',n:it.n,l:'單包',d:it.d,drip:1}])+'</div>';
@@ -512,7 +519,7 @@ const save=()=>{try{localStorage.setItem("mixB-cart3",JSON.stringify(cart))}catc
 const QP_S=Date.UTC(2026,11,25,16),QP_E=Date.UTC(2027,0,31,16),QP_OFF=100,qpOn=()=>{const n=Date.now();return n>=QP_S&&n<QP_E};
 let qz=[];try{qz=JSON.parse(localStorage.getItem("mixB-quiz")||"[]")}catch(e){}
 const qzSave=()=>{try{localStorage.setItem("mixB-quiz",JSON.stringify(qz))}catch(e){}};
-function quizDeal(L){if(!qpOn())return null;const x=L.find(x=>!x.c.drip&&qz.includes(x.c.n));return x?{n:x.c.n,off:Math.min(QP_OFF,x.v)}:null}
+function quizDeal(L){if(!qpOn())return null;const x=L.find(x=>!x.c.drip&&x.c.sec!=="咖啡快煮包"&&qz.includes(x.c.n));return x?{n:x.c.n,off:Math.min(QP_OFF,x.v)}:null}
 function lines(){
   const dripN=Object.keys(cart).filter(k=>CAT[k].drip).reduce((a,k)=>a+cart[k],0);
   const tier=dripN>=50?2:dripN>=10?1:0;
